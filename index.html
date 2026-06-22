@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#00C9B1" />
+  <meta name="description" content="Maví Fit — Competição de atividades físicas · 2º Semestre 2026" />
+
+  <!-- PWA: instalar como app -->
+  <link rel="manifest" href="/manifest.json" />
+
+  <!-- iOS: ícone e comportamento de app -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Maví Fit" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+
+  <!-- Splash screens iOS (opcional mas melhora a experiência) -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+
+  <title>Maví Fit</title>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #root {
+      height: 100%;
+      background: #080808;
+      /* respeita o notch do iPhone -->
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    /* esconde a barra de instalação enquanto o app carrega */
+    #install-banner { display: none; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- Banner de instalação (Android Chrome mostra automaticamente,
+       aqui tratamos o iOS que não mostra) -->
+  <div id="install-banner" style="
+    position: fixed; bottom: 20px; left: 16px; right: 16px;
+    background: #111; border: 1px solid #2b2b2b;
+    border-radius: 16px; padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+    z-index: 9999; font-family: -apple-system, sans-serif;
+  ">
+    <img src="/icons/icon-192.png" width="40" height="40"
+         style="border-radius: 10px;" alt="Ícone Maví Fit" />
+    <div style="flex: 1;">
+      <div style="font-size: 14px; font-weight: 600; color: #F2F2F2;">
+        Adicionar à tela inicial
+      </div>
+      <div style="font-size: 12px; color: #7a7a7a; margin-top: 2px;">
+        Toque em <strong style="color:#F2F2F2">⎋ Compartilhar</strong>
+        → <strong style="color:#F2F2F2">Adicionar à Tela de Início</strong>
+      </div>
+    </div>
+    <button onclick="document.getElementById('install-banner').style.display='none'"
+      style="background: none; border: none; color: #7a7a7a;
+             font-size: 20px; cursor: pointer; padding: 4px;">✕</button>
+  </div>
+
+  <!-- Script principal do React (gerado pelo Vite no build) -->
+  <script type="module" src="/src/main.jsx"></script>
+
+  <script>
+    // Registra o service worker
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(console.error);
+      });
+    }
+
+    // Mostra banner de instalação no iOS (Safari não tem prompt nativo)
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches
+      || window.navigator.standalone;
+
+    if (isIOS && !isStandalone) {
+      // Mostra o banner após 3 segundos, só na primeira visita
+      const jaViu = localStorage.getItem("install-banner-dismissed");
+      if (!jaViu) {
+        setTimeout(() => {
+          document.getElementById("install-banner").style.display = "flex";
+        }, 3000);
+      }
+    }
+
+    // Android: captura o evento beforeinstallprompt
+    let deferredPrompt;
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      // Opcional: mostrar botão "instalar" customizado no app
+      window.dispatchEvent(new CustomEvent("pwa-installable"));
+    });
+
+    document.getElementById("install-banner")
+      .querySelector("button")
+      .addEventListener("click", () => {
+        localStorage.setItem("install-banner-dismissed", "1");
+      });
+  </script>
+</body>
+</html>
